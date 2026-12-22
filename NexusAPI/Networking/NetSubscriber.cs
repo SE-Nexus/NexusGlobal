@@ -23,6 +23,12 @@ namespace NexusAPI.Networking
         private static string encryptionKey = string.Empty;
         private static bool isEncrypted = false;
 
+        /// <summary>
+        /// Optional check run on every incoming message. Messages it returns false for are dropped. The controller leaves
+        /// this empty, as it needs the messages of every sync group.
+        /// </summary>
+        public static Func<Msg, bool> MessageFilter { get; set; }
+
         public NetSubscriber(string IP, ushort subscriberPort, byte thisServerID) 
         {
             thisID = thisServerID;
@@ -109,6 +115,9 @@ namespace NexusAPI.Networking
             {
                 //Invoke action
                 if (msg.fromServer == thisID)
+                    return;
+
+                if (MessageFilter != null && !MessageFilter(msg))
                     return;
 
                 action.Invoke(msg);

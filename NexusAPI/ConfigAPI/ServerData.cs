@@ -20,5 +20,6 @@ namespace NexusAPI.ConfigAPI
         [ProtoMember(8), DefaultValue("XYZ")] public string ServerAbbreviation { get; set; } = "XYZ";
         [ProtoMember(9), DefaultValue(0)] public byte LobbyServerID { get; set; } = 0;
         [ProtoMember(10), DefaultValue("")] public string PlayerEventScript { get; set; } = "";
+        [ProtoMember(11)] public byte SyncGroup { get; set; }
     }
 }

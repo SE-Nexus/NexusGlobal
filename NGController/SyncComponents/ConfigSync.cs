@@ -15,10 +15,12 @@ namespace NGController.SyncComponents
         private readonly ScriptService _scriptService;
 
         private readonly ControllerConfigService _configs;
+        private readonly SyncGroupService _syncGroups;
 
 
-        public ConfigSync(ScriptService scriptService, ControllerConfigService configs)
+        public ConfigSync(ScriptService scriptService, ControllerConfigService configs, SyncGroupService syncGroups)
         {
+            _syncGroups = syncGroups;
             _configs = configs;
             _scriptService = scriptService;
         }
@@ -37,6 +39,9 @@ namespace NGController.SyncComponents
             if (!msg.GetMessage(out ConfigRequest request))
                 return false;
 
+
+            //The server runs in this group until it restarts
+            _syncGroups.SetActiveGroup(msg.fromServer);
 
             BaseConfig mainConfig = _configs.MainConfigs;
 

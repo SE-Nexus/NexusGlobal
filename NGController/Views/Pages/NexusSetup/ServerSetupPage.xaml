@@ -125,6 +125,7 @@ Value="{Binding RelativeSource={RelativeSource Self},
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
@@ -178,6 +179,9 @@ Value="{Binding RelativeSource={RelativeSource Self},
 
                     <TextBlock Grid.Row="10" Grid.Column="1" Margin="3" VerticalAlignment="Center" TextWrapping="WrapWithOverflow">Player Event Script:</TextBlock>
                     <ComboBox Grid.Column="2" Grid.Row="10" IsEditable="True" ItemsSource="{Binding ViewModel.scriptService.ConfiguredScripts}" DisplayMemberPath="ScriptName" SelectedValuePath="ScriptName" SelectedValue="{Binding Path=ViewModel.SelectedServer.PlayerEventScript, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Margin="3"/>
+
+                    <TextBlock Grid.Row="11" Grid.Column="1" Margin="3" VerticalAlignment="Center" Visibility="{Binding ViewModel.SelectedServer.IsCluster, Converter={StaticResource BooleanToVisibilityReversedConverter}}">Sync Group:</TextBlock>
+                    <TextBox x:Name="SyncGroupTextBox" Grid.Row="11" Grid.Column="2" Margin="3" Text="{Binding ViewModel.SelectedServer.SyncGroup}" ToolTip="Servers only share player data within the same sync group (0-255). Sectored servers use the sync group of their cluster. Restart all servers after changing this." Visibility="{Binding ViewModel.SelectedServer.IsCluster, Converter={StaticResource BooleanToVisibilityReversedConverter}}"/>
 
                 </Grid>
             </TabItem>

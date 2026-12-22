@@ -36,7 +36,7 @@ namespace NGPlugin.BoundarySystem
 
         public override void Initialize()
         {
-            IEnumerable<SectorAPI> sectors = ControllerConfig.sectorAPIs;
+            IEnumerable<SectorAPI> sectors = RegionHandler.ThisCluster.ChildSectors;
             if (sectors != null && sectors.Any())
             {
                 this.sectors = sectors.Select(x => x.GetData()).ToArray();

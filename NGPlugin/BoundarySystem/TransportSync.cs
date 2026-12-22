@@ -113,6 +113,12 @@ namespace NGPlugin.BoundarySystem
             if (queuedGridDeletions.Any(x => x.BiggestGridID == biggestGrid.EntityId))
                 return;
 
+            if (!RegionHandler.IsInThisSyncGroup(server))
+            {
+                Log.Warn($"Refused to send grid {biggestGrid.DisplayName} to server {server.ServerID}: it is in another sync group");
+                return;
+            }
+
             GridTransportMessage transport = new GridTransportMessage(server, Position, NPCGrid, 1, SpawnInOriginalPos);
 
             //If we dont need to transfer, we can just teleport the grid over deletein it
@@ -143,6 +149,11 @@ namespace NGPlugin.BoundarySystem
             if (queuedGridDeletions.Any(x => x.BiggestGridID == biggestGrid.EntityId))
                 return;
 
+            if (!RegionHandler.IsInThisSyncGroup(server))
+            {
+                Log.Warn($"Refused to send grid {biggestGrid.DisplayName} to server {server.ServerID}: it is in another sync group");
+                return;
+            }
 
             GridTransportMessage transport = new GridTransportMessage(server, Position, NPCGrid, 2, false);
             transport.SetGateData(inboundGate);

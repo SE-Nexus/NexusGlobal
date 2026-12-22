@@ -309,6 +309,7 @@ namespace NGController
 
             /* NEXUS SYNC SERVICES */
 
+            services.AddSingleton<SyncGroupService>();
             services.AddControllerService<ChatSync>();
             services.AddControllerService<CommandSync>();
             services.AddControllerService<ConfigSync>();

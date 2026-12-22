@@ -1,6 +1,7 @@
 ﻿using NexusAPI.ConfigAPI;
 using NGPlugin.BoundarySystem.Sectors;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace NGPlugin.Config
 {
@@ -30,6 +31,9 @@ namespace NGPlugin.Config
         public string PlayerEventScript => _data.PlayerEventScript;
 
         public byte LobbyServerID => _data.LobbyServerID;
+
+        //Sectored servers use the sync group of their cluster
+        public byte SyncGroup => SyncGroups.GetGroup(_data, ControllerConfig.clusterAPIs.Select(x => x.GetData()));
 
         public ServerData GetData()
         {

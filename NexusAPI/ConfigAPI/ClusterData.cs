@@ -13,6 +13,7 @@ namespace NexusAPI.ConfigAPI
         [ProtoMember(15), DefaultValue("Cluster Description")] public string ClusterDescription { get; set; } = "Cluster Description";
         [ProtoMember(20)] public byte LobbyServerID { get; set; }
         [ProtoMember(25), DefaultValue((ushort)10)] public ushort GeneralSectorID { get; set; } = 10;
+        [ProtoMember(30)] public byte SyncGroup { get; set; }
 
     }
 }

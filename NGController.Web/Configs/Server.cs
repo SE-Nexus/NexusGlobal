@@ -93,6 +93,13 @@ namespace NGController.Web.Configs
             set => SetValue(x => _data.PlayerEventScript = x, value);
         }   
 
+        /// <summary>Only used when the server is not on a cluster. Sectored servers use their cluster's group.</summary>
+        public byte SyncGroup
+        {
+            get => _data.SyncGroup;
+            set => SetValue(x => _data.SyncGroup = x, value);
+        }
+
         public byte LobbyServerID { get => GetLobbyID(); set => SetValue(x => _data.LobbyServerID = x, value); }
 
         public bool IsLobby => IsLobbyChecks();

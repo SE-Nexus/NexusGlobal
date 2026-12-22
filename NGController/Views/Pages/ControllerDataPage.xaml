@@ -64,7 +64,7 @@
 
                     <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" CornerRadius="4" BorderThickness="2" BorderBrush="{DynamicResource AccentTextFillColorSecondaryBrush}" HorizontalAlignment="Stretch" Margin="3">
                         <TextBlock Margin="3" TextWrapping="WrapWithOverflow">
-                            Controls and handles controller sync data (WorldData/Sandbox.sbc). You can restore from backup and adjust backup amount. Note, restoring from a backup will require all servers to be offline.
+                            Controls and handles controller sync data (WorldData/Sandbox.sbc). You can restore from backup and adjust backup amount. Note, restoring from a backup will require all servers in the selected sync group to be offline.
                         </TextBlock>
                     </Border>
 
@@ -76,6 +76,7 @@
 
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
@@ -93,11 +94,14 @@
                             <Separator Grid.Row="3" Grid.ColumnSpan="2" Margin="6"/>
 
                             
-                            <TextBlock Margin="3" Grid.Row="4" VerticalAlignment="Center">
+                            <TextBlock Margin="3" Grid.Row="4" VerticalAlignment="Center" ToolTip="Each sync group has its own save and backups">Sync Group:</TextBlock>
+                            <ComboBox x:Name="SyncGroupComboBox" Margin="3" Grid.Row="4" Grid.Column="1" ItemsSource="{Binding ViewModel.SyncGroups}" SelectedItem="{Binding ViewModel.SelectedSyncGroup, Mode=TwoWay}"/>
+
+                            <TextBlock Margin="3" Grid.Row="5" VerticalAlignment="Center">
                               Compressed Sandbox Size:
                             </TextBlock>
 
-                            <TextBlock Margin="3" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" Text="{Binding ViewModel.SandboxSize}"/>
+                            <TextBlock Margin="3" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" Text="{Binding ViewModel.SandboxSize}"/>
 
 
 
@@ -108,7 +112,7 @@
 
                     <Border Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" CornerRadius="4" BorderThickness="2" BorderBrush="{DynamicResource AccentTextFillColorSecondaryBrush}" HorizontalAlignment="Stretch" Margin="3" Background="Transparent" AllowDrop="True" Drop="TextBlock_Drop">
                         <TextBlock Margin="3" TextWrapping="WrapWithOverflow" TextAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                            Drag and Drop 'Sandbox.sbc' here to sync from file. (All servers need to be offline)
+                            Drag and Drop 'Sandbox.sbc' here to sync the selected sync group from file. (All servers in the group need to be offline)
                         </TextBlock>
                     </Border>
 

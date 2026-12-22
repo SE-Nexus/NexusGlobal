@@ -28,6 +28,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)ConfigAPI\ServerData.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ConfigAPI\ServerNet.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ConfigAPI\ServerType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ConfigAPI\SyncGroups.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ConfigAPI\WarpData.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Messages\ChatSyncMessage.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Messages\CommandQueueRequest.cs" />

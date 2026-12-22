@@ -87,6 +87,12 @@ dotnet run --project Tests\LobbyJoiningChecks\LobbyJoiningChecks.csproj -- "$env
 
 These checks do not start PostgreSQL, Torch, or a game client. See [LOBBY-JOINING.md](LOBBY-JOINING.md) for additional verification details.
 
+The sync group checks cover configs, per-group saves, backups and replay queues, the network message filter, and the setup pages. They run the same way and also need no database or game server:
+
+```powershell
+dotnet run --project Tests\SyncGroupChecks\SyncGroupChecks.csproj -- "$env:TEMP\NexusSyncGroupChecks"
+```
+
 ## License
 
 Nexus is **source-available, not open source**. It's under the [PolyForm Noncommercial License 1.0.0](LICENSE). The [EULA](EULA.md) explains it in plain language:

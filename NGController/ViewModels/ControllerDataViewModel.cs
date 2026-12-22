@@ -58,11 +58,22 @@ namespace NGController.ViewModels
         [ObservableProperty]
         private uint _sandboxSize;
 
+        /// <summary>Sync groups that can be viewed and imported.</summary>
+        [ObservableProperty]
+        private List<byte> _syncGroups;
+
+        /// <summary>The sync group whose size is shown and that a dropped save is imported to.</summary>
+        [ObservableProperty]
+        private byte _selectedSyncGroup;
+
+        private readonly SaveSync _saveSync;
+        private readonly SyncGroupService _syncGroupService;
+
         private ControllerSQLService _controllerSQLService;
 
         private ControllerConfigService _controllerConfigService;
 
-        public ControllerDataViewModel(ControllerSQLService SQL, ControllerConfigService configs, SaveSync saveSync)
+        public ControllerDataViewModel(ControllerSQLService SQL, ControllerConfigService configs, SaveSync saveSync, SyncGroupService syncGroupService)
         {
             Config = configs.MainConfigs;
 
@@ -71,8 +82,32 @@ namespace NGController.ViewModels
 
             searchTimer = new Timer(UpdateSearchResults);
 
-            SandboxSize = saveSync.SandboxSize;
-            saveSync.SandboxSizeChanged += size => SandboxSize = size;
+            _saveSync = saveSync;
+            _syncGroupService = syncGroupService;
+
+            SyncGroups = syncGroupService.GetConfiguredGroups();
+            SandboxSize = saveSync.GetSandboxSize(SelectedSyncGroup);
+            saveSync.SandboxSizeChanged += (syncGroup, size) =>
+            {
+                if (syncGroup == SelectedSyncGroup)
+                    SandboxSize = size;
+            };
+        }
+
+        partial void OnSelectedSyncGroupChanged(byte value)
+        {
+            SandboxSize = _saveSync.GetSandboxSize(value);
+        }
+
+        private void RefreshSyncGroups()
+        {
+            List<byte> groups = _syncGroupService.GetConfiguredGroups();
+            if (groups.SequenceEqual(SyncGroups))
+                return;
+
+            byte selected = SelectedSyncGroup;
+            SyncGroups = groups;
+            SelectedSyncGroup = groups.Contains(selected) ? selected : (byte)0;
         }
 
         public void OnNavigatedFrom()
@@ -82,6 +117,8 @@ namespace NGController.ViewModels
 
         public void OnNavigatedTo()
         {
+            RefreshSyncGroups();
+
             if (!_controllerSQLService.IsConnected)
                 return;
 

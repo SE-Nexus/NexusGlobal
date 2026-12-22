@@ -78,6 +78,8 @@ Value="{Binding RelativeSource={RelativeSource Self},
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
+                <DataGridTextColumn Width="Auto" Header="Sync Group" Binding="{Binding Path=SyncGroup, Mode=TwoWay}"/>
+
                 <DataGridTextColumn Width="100" Header="Total Servers" Binding="{Binding Path=ServerCount}" IsReadOnly="True"/>
             </DataGrid.Columns>
         </ui:DataGrid>
@@ -87,8 +89,8 @@ Value="{Binding RelativeSource={RelativeSource Self},
             <FlowDocument>
                 <Paragraph FontSize="12" FontFamily="Segoe UI">
                     <Bold>Clusters</Bold> are how you define worlds that will be partitioned among any amount of servers. You can run any amount of clusters in a single controller.
-                    <Bold>All</Bold> clusters defined will share the same sync enviroment and
-                    <Bold>cannot be separated</Bold> .
+                    Clusters with the same <Bold>Sync Group</Bold> number share factions, balances, reputation, progression, roles, chat and respawns.
+                    Give clusters different numbers (0-255) to keep them separate. Restart all servers after changing a sync group.
                 </Paragraph>
 
                 <Paragraph FontSize="12" FontFamily="Segoe UI">

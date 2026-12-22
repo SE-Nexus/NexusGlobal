@@ -1,4 +1,5 @@
 ﻿using NexusAPI.ConfigAPI;
+using NexusAPI.Networking;
 using NexusAPI.Utilities;
 using NGPlugin.BoundarySystem.Sectors;
 using NGPlugin.Config;
@@ -73,6 +74,8 @@ namespace NGPlugin.BoundarySystem
 
 
             Log.Info($"This Server: [{ThisServer.ServerID}] - {ThisServer.Name} | isSectored: {isSectored} isSynced: {isSynced} | isLobby: {IsLobby}", Brushes.Coral);
+            NetSubscriber.MessageFilter = IsMessageForThisGroup;
+            Log.Info($"This Server's Sync Group: {ThisServer.SyncGroup}", Brushes.Coral);
             Log.Info($"This Server's Sector count: {ThisServer.ChildSectors.Count}", Brushes.Coral);
 
             if (isSectored)
@@ -98,6 +101,10 @@ namespace NGPlugin.BoundarySystem
                 foreach (SectorAPI othersector in sectorAPIs)
                 {
                     if (sector.SectorID == othersector.SectorID)
+                        continue;
+
+                    //Different clusters are separate space, so their sectors can overlap
+                    if (serverAPIs.FirstOrDefault(x => x.ServerID == othersector.OnServerID)?.OnClusterID != sector.ParentServer.OnClusterID)
                         continue;
 
                     if (sector.Contains(othersector) == ContainmentType.Intersects && othersector.Contains(sector) == ContainmentType.Intersects)
@@ -148,7 +155,7 @@ namespace NGPlugin.BoundarySystem
                     throw new Exception($"Cluster {cluster.ClusterName} cannot find sector of ID {cluster.GeneralSectorID}");
 
                 //Loop through all of its child servers and merge their sectors into the master cluster list
-                foreach (ServerAPI server in serverAPIs)
+                foreach (ServerAPI server in cluster.ChildServers)
                 {
                     cluster.ChildSectors.AddRange(server.ChildSectors);
                 }
@@ -403,6 +410,17 @@ namespace NGPlugin.BoundarySystem
                 return false;
 
             return true;
+        }
+
+        public static bool IsInThisSyncGroup(ServerAPI server)
+        {
+            return server.SyncGroup == ThisServer.SyncGroup;
+        }
+
+        private static bool IsMessageForThisGroup(Msg msg)
+        {
+            byte senderGroup = TryGetServer(msg.fromServer, out ServerAPI sender) ? sender.SyncGroup : (byte)0;
+            return SyncGroups.ShouldProcess(msg.PublishChannel, msg.fromServer, senderGroup, ThisServer.SyncGroup);
         }
 
         public static List<SectorAPI> GetChildSectors(SectorAPI CurrentSector)

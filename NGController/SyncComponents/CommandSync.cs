@@ -11,10 +11,22 @@ namespace NGController.SyncComponents
     public class CommandSync : ControllerServiceAPI
     {
         private static readonly Logger Log = LogManager.GetCurrentClassLogger();
-        public static ConcurrentQueue<Msg> allMsgs = new ConcurrentQueue<Msg>();
+
+        // One queue per sync group. The sender is lost once a message is packed into a CommandQueueRequest, so servers
+        // cannot filter replayed messages themselves.
+        private static readonly ConcurrentDictionary<byte, ConcurrentQueue<Msg>> groupMsgs = new ConcurrentDictionary<byte, ConcurrentQueue<Msg>>();
+        private readonly SyncGroupService _syncGroups;
 
 
-        public CommandSync() { }
+        public CommandSync(SyncGroupService syncGroups)
+        {
+            _syncGroups = syncGroups;
+        }
+
+        public static ConcurrentQueue<Msg> GetQueue(byte syncGroup)
+        {
+            return groupMsgs.GetOrAdd(syncGroup, x => new ConcurrentQueue<Msg>());
+        }
 
         public override void StartNetworking()
         {
@@ -38,7 +50,7 @@ namespace NGController.SyncComponents
 
 
             List<Msg> msgs = new List<Msg>();
-            foreach(var item in allMsgs)
+            foreach(var item in GetQueue(_syncGroups.GetGroup(Received.fromServer)))
             {
                 msgs.Add(item);
             }
@@ -51,7 +63,7 @@ namespace NGController.SyncComponents
 
         private void ReceivedMsg(Msg Received)
         {
-            allMsgs.Enqueue(Received);
+            GetQueue(_syncGroups.GetGroup(Received.fromServer)).Enqueue(Received);
             Log.Info($"queuing message {Received.GetType()}");
         }
 

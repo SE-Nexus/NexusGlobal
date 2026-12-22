@@ -29,6 +29,8 @@ namespace NGPlugin.Config
 
         public ushort GeneralSectorID => _data.GeneralSectorID;
 
+        public byte SyncGroup => _data.SyncGroup;
+
         public ClusterData GetData()
         {
             return _data;

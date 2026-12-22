@@ -51,6 +51,12 @@ namespace NGController.Configs
             set => SetValue(x => _data.GeneralSectorID = x, value); 
         }
 
+        public byte SyncGroup
+        {
+            get => _data.SyncGroup;
+            set => SetValue(x => _data.SyncGroup = x, value);
+        }
+
         //Does not update live? Prob need observable prop
         [XmlIgnore]
         public int ServerCount => servers.Where(x => x.OnClusterID == ClusterID).Count();

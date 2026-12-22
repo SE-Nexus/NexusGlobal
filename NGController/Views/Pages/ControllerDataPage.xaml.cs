@@ -50,13 +50,13 @@ namespace NGController.Views.Pages
 
                 if (ext == ".sbc" || ext == ".bak")
                 {
-                    if (!SaveSync.LoadOverride(bytes))
+                    if (!SaveSync.LoadOverride(ViewModel.SelectedSyncGroup, bytes))
                     {
-                        Snackbar.Show("Sandbox Sync", $"Unable to import sync data! Servers are not Offline!", ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle20), Snackbar.DefaultTimeOut);
+                        Snackbar.Show("Sandbox Sync", $"Unable to import sync data! Servers in sync group {ViewModel.SelectedSyncGroup} are not Offline!", ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle20), Snackbar.DefaultTimeOut);
                     }
                     else
                     {
-                        Snackbar.Show("Sandbox Sync", $"Imported Save to Memory only! Start Servers to continue normal operations!", ControlAppearance.Success, new SymbolIcon(SymbolRegular.Check20), Snackbar.DefaultTimeOut);
+                        Snackbar.Show("Sandbox Sync", $"Imported Save for sync group {ViewModel.SelectedSyncGroup} to Memory only! Start Servers to continue normal operations!", ControlAppearance.Success, new SymbolIcon(SymbolRegular.Check20), Snackbar.DefaultTimeOut);
                     }
 
                 }

@@ -228,6 +228,22 @@ namespace NGPlugin.BoundarySystem
                 return false;
             }
 
+            //Grids cannot move between sync groups
+            if (!RegionHandler.IsInThisSyncGroup(destination))
+            {
+                string[] Details = new string[] {
+                    $"{destination.Name} does not share ships with this server"
+                };
+
+                foreach (var player in AllGrids.getSteamIdsInGrids())
+                {
+                    InfoProviderComponent.ProvideSectorInfo(player, "Unable to transfer!", Details);
+                }
+
+                Log.Info($"Gate transfer refused: server {destination.ServerID} is in another sync group");
+                return false;
+            }
+
             //If we are leaving to another server, check if we can actually join
             if (destination.ServerID != RegionHandler.ThisServer.ServerID)
             {
