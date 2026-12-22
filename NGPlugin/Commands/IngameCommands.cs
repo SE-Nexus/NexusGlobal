@@ -180,121 +180,76 @@ namespace NGPlugin.Commands
             GameUtils.SendGps(playerPosition + (closestBorderDirection * borderDistance), Name, "", Context.Player.IdentityId);
         }
 
-        [Command("switch", "Admin Switch Servers")]
+        [Command("switch", "Admin switch to a sector: !nexus switch <clusterID> <sector ID or \"name\">. Leave out the sector to list them")]
         [Permission(MyPromoteLevel.Admin)]
-        public void Switch(byte serverID)
+        public void Switch(byte clusterID, string sector = "")
         {
             if (Context.Player == null || Context.Player.SteamUserId == 0)
                 return;
 
+            ClusterAPI cluster = RegionHandler.clusterAPIs.FirstOrDefault(x => x.ClusterID == clusterID);
+            if (cluster == null)
+            {
+                string clusters = string.Join(", ", RegionHandler.clusterAPIs.Select(x => $"{x.ClusterID} - {x.ClusterName}"));
+                Context.Respond($"Cluster {clusterID} not found! Clusters: {clusters}");
+                return;
+            }
+
+            if (!cluster.TryFindSector(sector, out SectorAPI targetSector))
+            {
+                StringBuilder sb = new StringBuilder();
+                if (!string.IsNullOrEmpty(sector))
+                    sb.AppendLine($"Sector {sector} not found!");
+
+                sb.AppendLine($"Sectors in {cluster.ClusterName}:");
+                foreach (SectorAPI found in cluster.ChildSectors)
+                    sb.AppendLine($"{found.SectorID} - {found.SectorName} [{found.ParentServer.Name}]");
+
+                Context.Respond(sb.ToString());
+                return;
+            }
+
+            ServerAPI targetServer = targetSector.ParentServer;
+            ulong steamID = Context.Player.SteamUserId;
+            if (!SyncBase.GetSync<OnlineServerSync>().TryJoin(targetServer.ServerID, steamID, out OnlineServerSync.FailedJoinMessage reason))
+            {
+                Context.Respond($"Cannot switch to {targetServer.Name}: {reason}");
+                return;
+            }
+
+            // Characters carry their inventory, so they stay behind when switching to another sync group
+            if (!RegionHandler.IsInThisSyncGroup(targetServer))
+            {
+                PlayerTransportSync.SendPlayerTo(steamID, targetServer.ServerID);
+                Context.Respond($"Sending you to {targetServer.Name} without your character. Run the command again there to move to {targetSector.SectorName}.");
+                return;
+            }
+
             MyCharacter character = (MyCharacter)Context.Player.Character;
-            if (character == null)
+            if (character == null || character.IsDead || character.IsSitting)
             {
-                Context.Respond("You must have a character to switch servers!");
+                Context.Respond("You must be standing in a character to switch!");
                 return;
             }
 
-            // Get target server
-            if (!RegionHandler.TryGetServer(serverID, out ServerAPI targetServer))
+            if (!cluster.TryGetOpenPosition(targetSector, out Vector3D position))
             {
-                Context.Respond($"Server {serverID} not found!");
+                Context.Respond($"Could not find a position in {targetSector.SectorName} that is outside its sub sectors!");
                 return;
             }
 
-            // Switching works by moving into the target's sector, and each cluster only has its own sectors
-            if (RegionHandler.isSectored && targetServer.OnClusterID != RegionHandler.ThisServer.OnClusterID)
+            if (targetServer.ServerID == RegionHandler.ThisServer.ServerID)
             {
-                Context.Respond($"{targetServer.Name} is not in this cluster! Use the lobby to get there.");
-                return;
+                MatrixD worldMatrix = character.WorldMatrix;
+                worldMatrix.Translation = position;
+                character.Teleport(worldMatrix);
+            }
+            else
+            {
+                TransportSync.RequestCharacterTransfer(character, targetServer, position);
             }
 
-            // Get a safe spawn position in a sector on the target server
-            Vector3D spawnPosition = GetSafeSpawnPositionOnServer(targetServer, out string positionError);
-
-            if (spawnPosition == Vector3D.Zero && !string.IsNullOrEmpty(positionError))
-            {
-                Context.Respond($"Could not find a safe spawn location on server {serverID}: {positionError}");
-                return;
-            }
-
-            // Teleport the player to the safe position on the target server
-            MatrixD worldMatrix = character.WorldMatrix;
-            worldMatrix.Translation = spawnPosition;
-            character.Teleport(worldMatrix);
-
-            Context.Respond($"Teleported to server {targetServer.Name} [{serverID}] at position {spawnPosition}");
-        }
-
-        /// <summary>
-        /// Gets a safe spawn position within a sector on the target server.
-        /// Ensures the position is actually within the target sector and not overlapping into another server's sector.
-        /// </summary>
-        private Vector3D GetSafeSpawnPositionOnServer(ServerAPI targetServer, out string errorMessage)
-        {
-            errorMessage = "";
-
-            if (targetServer?.ChildSectors == null || targetServer.ChildSectors.Count == 0)
-            {
-                errorMessage = "Server has no sectors";
-                Log.Warn($"[Switch] {errorMessage} for server {targetServer?.Name}");
-                return Vector3D.Zero;
-            }
-
-            Log.Info($"[Switch] Attempting to find spawn position in {targetServer.ChildSectors.Count} sectors on server {targetServer.Name}");
-
-            // Try each child sector to find a valid spawn position
-            foreach (SectorAPI targetSector in targetServer.ChildSectors)
-            {
-                try
-                {
-                    // Get the max bounding sphere inside the sector as a safe spawn point
-                    BoundingSphereD boundingSphere = targetSector.GetMaxBoundingSphereInside();
-                    Vector3D candidatePosition = boundingSphere.Center;
-
-                    Log.Debug($"[Switch] Sector {targetSector.SectorName}: BoundingSphere Center={candidatePosition}, Radius={boundingSphere.Radius}");
-
-                    // Verify the position is actually in the target sector
-                    if (targetSector.Contains(candidatePosition))
-                    {
-                        Log.Info($"[Switch] Found valid spawn position in sector {targetSector.SectorName} at {candidatePosition}");
-                        return candidatePosition;
-                    }
-
-                    // If center fails, try moving inward from the surface
-                    Vector3D surfaceDir = targetSector.GetSurfaceDirection(candidatePosition, out double distance);
-                    Log.Debug($"[Switch] Center check failed. Surface distance: {distance}, direction: {surfaceDir}");
-
-                    if (distance > 1)
-                    {
-                        // Move 50% of the way inward from the surface
-                        candidatePosition = candidatePosition - (surfaceDir * (distance * 0.5));
-
-                        if (targetSector.Contains(candidatePosition))
-                        {
-                            Log.Info($"[Switch] Found valid spawn position (50% inward) in sector {targetSector.SectorName} at {candidatePosition}");
-                            return candidatePosition;
-                        }
-                    }
-
-                    // Try moving more aggressively inward
-                    candidatePosition = boundingSphere.Center - (surfaceDir * Math.Min(distance * 0.1, 100));
-                    if (targetSector.Contains(candidatePosition))
-                    {
-                        Log.Info($"[Switch] Found valid spawn position (10% inward) in sector {targetSector.SectorName} at {candidatePosition}");
-                        return candidatePosition;
-                    }
-
-                    Log.Debug($"[Switch] Failed to find valid position in sector {targetSector.SectorName}");
-                }
-                catch (Exception ex)
-                {
-                    Log.Error($"[Switch] Error checking sector {targetSector.SectorName}: {ex.Message}");
-                }
-            }
-
-            errorMessage = $"No valid spawn position found in any of the {targetServer.ChildSectors.Count} sectors";
-            Log.Warn($"[Switch] {errorMessage}");
-            return Vector3D.Zero;
+            Context.Respond($"Switching to {targetSector.SectorName} on {targetServer.Name} at position {position}");
         }
 
         [Command("onlineservers", "Admin Switch Servers")]
