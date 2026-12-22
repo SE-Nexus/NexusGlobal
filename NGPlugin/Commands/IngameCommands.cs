@@ -201,6 +201,13 @@ namespace NGPlugin.Commands
                 return;
             }
 
+            // Switching works by moving into the target's sector, and each cluster only has its own sectors
+            if (RegionHandler.isSectored && targetServer.OnClusterID != RegionHandler.ThisServer.OnClusterID)
+            {
+                Context.Respond($"{targetServer.Name} is not in this cluster! Use the lobby to get there.");
+                return;
+            }
+
             // Get a safe spawn position in a sector on the target server
             Vector3D spawnPosition = GetSafeSpawnPositionOnServer(targetServer, out string positionError);
 

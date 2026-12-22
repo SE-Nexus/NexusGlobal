@@ -156,6 +156,13 @@ namespace NGPlugin.SyncComponents.Gameplay
                     return false;
                 }
 
+                // Warps carry the character's inventory, so they cannot leave the sync group
+                if (!RegionHandler.IsInThisSyncGroup(targetServer))
+                {
+                    reason = $"{targetServer.Name} does not share characters with this server";
+                    return false;
+                }
+
                 CharacterTransportMessage.SendCharacterToServer(character, targetServer, warpPosition);
 
                 // Update cooldown
