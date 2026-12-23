@@ -130,7 +130,7 @@ jobs:
     environment: release
     timeout-minutes: 20
     permissions:
-      contents: write # push the release tag
+      contents: write # push the release tag and create the GitHub release
     defaults:
       run:
         shell: powershell
@@ -192,6 +192,21 @@ jobs:
           git push --quiet origin "refs/tags/$new" 2>$null
           if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not push tag $new"; exit 0 }
           Write-Host "Tagged $new"
+
+      # Attaches both zips and the list of changes to the tag. Needs both uploads to have worked; re-run the
+      # workflow on the same commit after fixing a failed upload.
+      - name: Create GitHub release
+        if: steps.publish.outcome == 'success' && steps.tag.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PLUGIN_VERSION: ${{ needs.build.outputs.plugin_version }}
+          CONTROLLER_VERSION: ${{ needs.build.outputs.controller_version }}
+          PREV_TAG: ${{ steps.tag.outputs.prev_tag }}
+        run: |
+          & .github\scripts\New-GitHubRelease.ps1 `
+            -Tag "release/$env:PLUGIN_VERSION-$env:CONTROLLER_VERSION" -PreviousTag $env:PREV_TAG `
+            -PluginZip "zips/NGPlugin_$env:PLUGIN_VERSION.zip" -ControllerZip "zips/NexusController-v$env:CONTROLLER_VERSION.zip" `
+            -PluginVersion $env:PLUGIN_VERSION -ControllerVersion $env:CONTROLLER_VERSION
 
   # Posts to Discord: releases and failures always, passing builds when the NOTIFY_BUILDS variable is "true".
   notify:

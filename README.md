@@ -69,7 +69,7 @@ Publishing reads its settings from a GitHub environment named `release` (**Setti
 | `NEXUS_SSH_KNOWN_HOSTS` | Variable | Output of `ssh-keyscan <host>`; the host key is checked strictly |
 | `NEXUS_SSH_KEY_FILE` | Variable | Optional: path to a key already on the runner, instead of `NEXUS_SSH_KEY` |
 
-Each publish that uploads something is tagged `release/<plugin version>-<controller version>`. The next release lists the commits since that tag.
+Each publish that uploads something is tagged `release/<plugin version>-<controller version>`. When both uploads succeed, the tag also gets a [GitHub release](https://github.com/SE-Nexus/NexusGlobal/releases) with the plugin and controller zips attached and the commits since the previous tag listed as what changed.
 
 ### Discord notifications
 
